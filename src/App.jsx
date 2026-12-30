@@ -1,0 +1,148 @@
+import { useState } from 'react'
+import Header from './components/Header'
+import IngredientModal from './components/IngredientModal'
+import RecipeCard from './components/RecipeCard'
+import recipes from './data/recipes'
+
+function App() {
+  const [theme, setTheme] = useState('light')
+  const [selectedRecipe, setSelectedRecipe] = useState(null)
+
+  function handleToggleTheme() {
+    setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))
+  }
+
+  return (
+    <div id="top" className="page" data-theme={theme}>
+      <Header theme={theme} onToggleTheme={handleToggleTheme} />
+
+      <main className="main-content">
+        <section className="hero" aria-labelledby="intro-heading">
+          <div className="container hero-content">
+            <p className="eyebrow">Ethiopian Table &amp; Beyond</p>
+            <h1 id="intro-heading" className="intro-heading">
+              Good food. Beautifully discovered.
+            </h1>
+            <p className="intro-copy">
+              Explore a thoughtful collection of Ethiopian favourites and
+              international recipes, bringing everyday ingredients and memorable
+              flavours together.
+            </p>
+            <a href="#recipes" className="btn-primary">
+              <span>Explore Recipes</span>
+              <span className="btn-arrow" aria-hidden="true">
+                →
+              </span>
+            </a>
+          </div>
+        </section>
+
+        <section
+          id="recipes"
+          className="collection-section"
+          aria-labelledby="collection-heading"
+        >
+          <div className="container">
+            <div className="section-heading">
+              <div className="section-heading-text">
+                <h2 id="collection-heading">Explore the collection</h2>
+                <p className="section-subtitle">
+                  From Ethiopian classics to flavours from around the world.
+                </p>
+              </div>
+              <a href="#recipes" className="btn-primary">
+                <span>See All Recipes</span>
+                <span className="btn-arrow" aria-hidden="true">
+                  →
+                </span>
+              </a>
+            </div>
+
+            <div className="recipe-grid">
+              {recipes.map((recipe) => (
+                <RecipeCard
+                  key={recipe.id}
+                  name={recipe.name}
+                  category={recipe.category}
+                  time={recipe.time}
+                  image={recipe.image}
+                  ingredients={recipe.ingredients}
+                  veg={recipe.veg}
+                  onOpenIngredients={() => setSelectedRecipe(recipe)}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer id="about" className="site-footer">
+        <div className="container footer-inner">
+          <div className="footer-copy">
+            <p className="footer-brand">RecipeBox</p>
+            <p className="footer-note">
+              Warm dishes from Ethiopia and beyond, built for Week 1 with React,
+              components, and props.
+            </p>
+          </div>
+
+          <div className="footer-right">
+            <nav className="footer-links" aria-label="SkillMeIn links">
+              {/* TODO: Replace placeholder URL with the official SkillMeIn About page URL */}
+              <a
+                href="#about"
+                className="footer-text-link"
+                data-placeholder="skillmein-about-url"
+              >
+                About SkillMeIn
+              </a>
+              {/* TODO: Replace placeholder URL with the official SkillMeIn Recipes page URL */}
+              <a
+                href="#recipes"
+                className="footer-text-link"
+                data-placeholder="skillmein-recipes-url"
+              >
+                Explore SkillMeIn Recipes
+              </a>
+            </nav>
+
+            <div className="footer-socials" aria-label="Social links">
+              <a
+                href="https://github.com/MagiJo4"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-link"
+                aria-label="Visit RecipeBox creator on GitHub"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.02 10.02 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+                </svg>
+              </a>
+
+              <a
+                href="https://www.linkedin.com/in/maireg-shewangizaw-8529b7458"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="social-link"
+                aria-label="Visit RecipeBox creator on LinkedIn"
+              >
+                <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77Z" />
+                </svg>
+              </a>
+            </div>
+          </div>
+        </div>
+      </footer>
+
+      {selectedRecipe && (
+        <IngredientModal
+          recipe={selectedRecipe}
+          onClose={() => setSelectedRecipe(null)}
+        />
+      )}
+    </div>
+  )
+}
+
+export default App
