@@ -8,6 +8,16 @@
       name="description"
       content="RecipeBox is a warm, modern recipe collection with Ethiopian dishes at its heart and a few international favourites."
     />
+    <script>
+      try {
+        var savedTheme = window.localStorage.getItem('recipebox-theme')
+        if (savedTheme === 'dark' || savedTheme === 'light') {
+          document.documentElement.setAttribute('data-theme', savedTheme)
+        }
+      } catch (error) {
+        // Ignore storage errors in restricted contexts
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link

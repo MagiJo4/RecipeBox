@@ -1,18 +1,92 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Header from './components/Header'
 import IngredientModal from './components/IngredientModal'
 import RecipeCard from './components/RecipeCard'
 import recipes from './data/recipes'
 
-const CATEGORIES = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Dessert']
+const CATEGORIES = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Dessert', 'Drinks']
+const THEME_STORAGE_KEY = 'recipebox-theme'
+const HERO_PHRASES = [
+  'Good food. Beautifully discovered.',
+  'Ethiopian classics. Global favourites.',
+  'Warm dishes. Shared together.',
+]
+
+function prefersReducedMotion() {
+  try {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  } catch {
+    return false
+  }
+}
+
+function getInitialTheme() {
+  try {
+    const savedTheme = window.localStorage.getItem(THEME_STORAGE_KEY)
+    return savedTheme === 'dark' || savedTheme === 'light'
+      ? savedTheme
+      : 'light'
+  } catch {
+    return 'light'
+  }
+}
 
 function App() {
-  const [theme, setTheme] = useState('light')
+  const [theme, setTheme] = useState(getInitialTheme)
   const [selectedRecipe, setSelectedRecipe] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('All')
   const [favourites, setFavourites] = useState([])
   const [showFavouritesOnly, setShowFavouritesOnly] = useState(false)
+  const [reducedMotion] = useState(prefersReducedMotion)
+  const [phraseIndex, setPhraseIndex] = useState(0)
+  const [charCount, setCharCount] = useState(() =>
+    prefersReducedMotion() ? HERO_PHRASES[0].length : 0,
+  )
+  const [isDeleting, setIsDeleting] = useState(false)
+
+  useEffect(() => {
+    if (reducedMotion) {
+      return undefined
+    }
+
+    const activePhrase = HERO_PHRASES[phraseIndex]
+    let delay = 115
+
+    if (!isDeleting && charCount === activePhrase.length) {
+      delay = 1800
+    } else if (isDeleting && charCount > 0) {
+      delay = 60
+    } else if (isDeleting && charCount === 0) {
+      delay = 350
+    }
+
+    const timerId = window.setTimeout(() => {
+      if (!isDeleting && charCount < activePhrase.length) {
+        setCharCount((count) => count + 1)
+      } else if (!isDeleting && charCount === activePhrase.length) {
+        setIsDeleting(true)
+      } else if (isDeleting && charCount > 0) {
+        setCharCount((count) => count - 1)
+      } else {
+        setIsDeleting(false)
+        setPhraseIndex((index) => (index + 1) % HERO_PHRASES.length)
+      }
+    }, delay)
+
+    return () => window.clearTimeout(timerId)
+  }, [reducedMotion, phraseIndex, charCount, isDeleting])
+
+  const displayedHeading = HERO_PHRASES[phraseIndex].slice(0, charCount)
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme)
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme)
+    } catch {
+      // Ignore storage errors in restricted contexts
+    }
+  }, [theme])
 
   function handleToggleTheme() {
     setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))
@@ -33,12 +107,21 @@ function App() {
     setShowFavouritesOnly(false)
   }
 
+  function handleSearchSubmit() {
+    const recipesSection = document.getElementById('recipes')
+    if (recipesSection) {
+      recipesSection.scrollIntoView({ behavior: 'smooth' })
+    }
+  }
+
   const normalizedSearch = searchQuery.trim().toLowerCase()
+  const normalizedCategory = selectedCategory.trim().toLowerCase()
 
   const visibleRecipes = recipes.filter((recipe) => {
     const matchesSearch = recipe.name.toLowerCase().includes(normalizedSearch)
     const matchesCategory =
-      selectedCategory === 'All' || recipe.mealType === selectedCategory
+      normalizedCategory === 'all' ||
+      (recipe.mealType || '').trim().toLowerCase() === normalizedCategory
     const matchesFavourite =
       !showFavouritesOnly || favourites.includes(recipe.id)
 
@@ -47,14 +130,28 @@ function App() {
 
   return (
     <div id="top" className="page" data-theme={theme}>
-      <Header theme={theme} onToggleTheme={handleToggleTheme} />
+      <div className="page-bg" aria-hidden="true" />
+      <Header
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        searchQuery={searchQuery}
+        onSearchChange={setSearchQuery}
+        onSearchSubmit={handleSearchSubmit}
+      />
 
       <main className="main-content">
         <section className="hero" aria-labelledby="intro-heading">
           <div className="container hero-content">
             <p className="eyebrow">Ethiopian Table &amp; Beyond</p>
-            <h1 id="intro-heading" className="intro-heading">
-              Good food. Beautifully discovered.
+            <h1
+              id="intro-heading"
+              className="intro-heading"
+              aria-label={HERO_PHRASES[0]}
+            >
+              {displayedHeading}
+              {!reducedMotion && (
+                <span className="hero-cursor" aria-hidden="true" />
+              )}
             </h1>
             <p className="intro-copy">
               Explore a thoughtful collection of Ethiopian favourites and
@@ -80,10 +177,15 @@ function App() {
               <div className="section-heading-text">
                 <h2 id="collection-heading">Explore the collection</h2>
                 <p className="section-subtitle">
-                  From Ethiopian classics to flavours from around the world.
+                  Click any card to preview ingredients, or flip to open full
+                  cooking instructions.
                 </p>
               </div>
-              <a href="#recipes" className="btn-primary">
+              <a
+                href="#recipes"
+                className="btn-primary"
+                onClick={handleResetFilters}
+              >
                 <span>See All Recipes</span>
                 <span className="btn-arrow" aria-hidden="true">
                   →
@@ -91,49 +193,31 @@ function App() {
               </a>
             </div>
 
-            <div className="filters-bar" aria-label="Search and filter recipes">
-              <div className="filters-top-row">
-                <div className="search-wrap">
-                  <svg
-                    className="search-icon"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    aria-hidden="true"
-                  >
-                    <circle
-                      cx="11"
-                      cy="11"
-                      r="7"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                    />
-                    <path
-                      d="m16.5 16.5 4 4"
-                      stroke="currentColor"
-                      strokeWidth="1.9"
-                      strokeLinecap="round"
-                    />
-                  </svg>
-                  <input
-                    type="search"
-                    className="search-input"
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder="Search recipes by name..."
-                    aria-label="Search recipes by name"
-                  />
-                  {searchQuery && (
+            <div className="filters-bar" aria-label="Filter recipes">
+              <div
+                className="category-group"
+                role="group"
+                aria-label="Filter by meal category"
+              >
+                {CATEGORIES.map((category) => {
+                  const isActive = selectedCategory === category
+                  return (
                     <button
+                      key={category}
                       type="button"
-                      className="search-clear"
-                      onClick={() => setSearchQuery('')}
-                      aria-label="Clear search"
+                      className={
+                        isActive ? 'category-btn is-active' : 'category-btn'
+                      }
+                      onClick={() => setSelectedCategory(category)}
+                      aria-pressed={isActive}
                     >
-                      ×
+                      {category}
                     </button>
-                  )}
-                </div>
+                  )
+                })}
+              </div>
 
+              <div className="filters-right">
                 <button
                   type="button"
                   className={
@@ -163,38 +247,9 @@ function App() {
                   <span>Favourites only</span>
                   <span className="favourites-count">{favourites.length}</span>
                 </button>
-              </div>
-
-              <div
-                className="filters-bottom-row"
-              >
-                <div
-                  className="category-group"
-                  role="group"
-                  aria-label="Filter by meal category"
-                >
-                  {CATEGORIES.map((category) => {
-                    const isActive = selectedCategory === category
-                    return (
-                      <button
-                        key={category}
-                        type="button"
-                        className={
-                          isActive
-                            ? 'category-btn is-active'
-                            : 'category-btn'
-                        }
-                        onClick={() => setSelectedCategory(category)}
-                        aria-pressed={isActive}
-                      >
-                        {category}
-                      </button>
-                    )
-                  })}
-                </div>
 
                 <p className="results-summary" aria-live="polite">
-                  Showing {visibleRecipes.length} of {recipes.length} recipes
+                  Showing {visibleRecipes.length} of {recipes.length}
                 </p>
               </div>
             </div>
@@ -209,11 +264,12 @@ function App() {
                     mealType={recipe.mealType}
                     time={recipe.time}
                     image={recipe.image}
+                    description={recipe.description}
                     ingredients={recipe.ingredients}
                     veg={recipe.veg}
                     isFavourite={favourites.includes(recipe.id)}
                     onToggleFavourite={() => handleToggleFavourite(recipe.id)}
-                    onOpenIngredients={() => setSelectedRecipe(recipe)}
+                    onOpenDetails={() => setSelectedRecipe(recipe)}
                   />
                 ))}
               </div>
@@ -233,9 +289,30 @@ function App() {
             )}
           </div>
         </section>
+
+        <section
+          id="about"
+          className="about-section"
+          aria-labelledby="about-heading"
+        >
+          <div className="container about-inner">
+            <p className="about-eyebrow">About RecipeBox</p>
+            <h2 id="about-heading" className="about-heading">
+              Celebrating Ethiopian home cooking alongside global favourites.
+            </h2>
+            <p className="about-copy">
+              RecipeBox brings together classic Ethiopian stews, flatbread
+              dishes, and spiced greens, from Doro Wat and Shiro Wat to Kitfo
+              and Beyaynetu, with a curated handful of international comfort
+              meals. Every dish includes realistic ingredients and practical
+              step-by-step instructions so anyone can explore and cook with
+              confidence.
+            </p>
+          </div>
+        </section>
       </main>
 
-      <footer id="about" className="site-footer">
+      <footer className="site-footer">
         <div className="container footer-inner">
           <div className="footer-copy">
             <p className="footer-brand">RecipeBox</p>
