@@ -3,6 +3,7 @@ const recipes = [
     id: 1,
     name: 'Doro Wat',
     category: 'Ethiopian',
+    mealType: 'Dinner',
     time: 90,
     image: '/images/doro-wat.jpg',
     ingredients: [
@@ -25,6 +26,7 @@ const recipes = [
     id: 2,
     name: 'Shiro Wat',
     category: 'Ethiopian',
+    mealType: 'Lunch',
     time: 40,
     image: '/images/shiro-wat.jpg',
     ingredients: [
@@ -47,6 +49,7 @@ const recipes = [
     id: 3,
     name: 'Misir Wat',
     category: 'Ethiopian',
+    mealType: 'Lunch',
     time: 45,
     image: '/images/misir-wat.jpg',
     ingredients: [
@@ -69,6 +72,7 @@ const recipes = [
     id: 4,
     name: 'Beef Tibs',
     category: 'Ethiopian',
+    mealType: 'Dinner',
     time: 30,
     image: '/images/beef-tibs.jpg',
     ingredients: [
@@ -91,6 +95,7 @@ const recipes = [
     id: 5,
     name: 'Gomen',
     category: 'Ethiopian',
+    mealType: 'Lunch',
     time: 35,
     image: '/images/gomen.jpg',
     ingredients: [
@@ -113,6 +118,7 @@ const recipes = [
     id: 6,
     name: 'Kitfo',
     category: 'Ethiopian',
+    mealType: 'Dinner',
     time: 20,
     image: '/images/kitfo.jpg',
     ingredients: [
@@ -135,6 +141,7 @@ const recipes = [
     id: 7,
     name: 'Firfir',
     category: 'Ethiopian',
+    mealType: 'Breakfast',
     time: 25,
     image: '/images/firfir.jpg',
     ingredients: [
@@ -157,6 +164,7 @@ const recipes = [
     id: 8,
     name: 'Beyaynetu',
     category: 'Ethiopian',
+    mealType: 'Lunch',
     time: 65,
     image: '/images/beyaynetu.jpg',
     ingredients: [
@@ -179,6 +187,7 @@ const recipes = [
     id: 9,
     name: 'Kik Alicha',
     category: 'Ethiopian',
+    mealType: 'Lunch',
     time: 45,
     image: '/images/kik-alicha.jpg',
     ingredients: [
@@ -201,6 +210,7 @@ const recipes = [
     id: 10,
     name: 'Chicken Biryani',
     category: 'International',
+    mealType: 'Dinner',
     time: 60,
     image: '/images/chicken-biryani.jpg',
     ingredients: [
@@ -223,6 +233,7 @@ const recipes = [
     id: 11,
     name: 'Italian Pasta',
     category: 'International',
+    mealType: 'Dinner',
     time: 25,
     image: '/images/pasta.jpg',
     ingredients: [
@@ -245,6 +256,7 @@ const recipes = [
     id: 12,
     name: 'Mediterranean Salad',
     category: 'International',
+    mealType: 'Lunch',
     time: 15,
     image: '/images/mediterranean-salad.jpg',
     ingredients: [

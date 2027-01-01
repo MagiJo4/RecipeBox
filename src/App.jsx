@@ -4,13 +4,46 @@ import IngredientModal from './components/IngredientModal'
 import RecipeCard from './components/RecipeCard'
 import recipes from './data/recipes'
 
+const CATEGORIES = ['All', 'Breakfast', 'Lunch', 'Dinner', 'Dessert']
+
 function App() {
   const [theme, setTheme] = useState('light')
   const [selectedRecipe, setSelectedRecipe] = useState(null)
+  const [searchQuery, setSearchQuery] = useState('')
+  const [selectedCategory, setSelectedCategory] = useState('All')
+  const [favourites, setFavourites] = useState([])
+  const [showFavouritesOnly, setShowFavouritesOnly] = useState(false)
 
   function handleToggleTheme() {
     setTheme((currentTheme) => (currentTheme === 'light' ? 'dark' : 'light'))
   }
+
+  function handleToggleFavourite(recipeId) {
+    setFavourites((currentFavourites) => {
+      if (currentFavourites.includes(recipeId)) {
+        return currentFavourites.filter((id) => id !== recipeId)
+      }
+      return [...currentFavourites, recipeId]
+    })
+  }
+
+  function handleResetFilters() {
+    setSearchQuery('')
+    setSelectedCategory('All')
+    setShowFavouritesOnly(false)
+  }
+
+  const normalizedSearch = searchQuery.trim().toLowerCase()
+
+  const visibleRecipes = recipes.filter((recipe) => {
+    const matchesSearch = recipe.name.toLowerCase().includes(normalizedSearch)
+    const matchesCategory =
+      selectedCategory === 'All' || recipe.mealType === selectedCategory
+    const matchesFavourite =
+      !showFavouritesOnly || favourites.includes(recipe.id)
+
+    return matchesSearch && matchesCategory && matchesFavourite
+  })
 
   return (
     <div id="top" className="page" data-theme={theme}>
@@ -58,20 +91,146 @@ function App() {
               </a>
             </div>
 
-            <div className="recipe-grid">
-              {recipes.map((recipe) => (
-                <RecipeCard
-                  key={recipe.id}
-                  name={recipe.name}
-                  category={recipe.category}
-                  time={recipe.time}
-                  image={recipe.image}
-                  ingredients={recipe.ingredients}
-                  veg={recipe.veg}
-                  onOpenIngredients={() => setSelectedRecipe(recipe)}
-                />
-              ))}
+            <div className="filters-bar" aria-label="Search and filter recipes">
+              <div className="filters-top-row">
+                <div className="search-wrap">
+                  <svg
+                    className="search-icon"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      cx="11"
+                      cy="11"
+                      r="7"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                    />
+                    <path
+                      d="m16.5 16.5 4 4"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                    />
+                  </svg>
+                  <input
+                    type="search"
+                    className="search-input"
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder="Search recipes by name..."
+                    aria-label="Search recipes by name"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      className="search-clear"
+                      onClick={() => setSearchQuery('')}
+                      aria-label="Clear search"
+                    >
+                      ×
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className={
+                    showFavouritesOnly
+                      ? 'favourites-toggle is-active'
+                      : 'favourites-toggle'
+                  }
+                  onClick={() =>
+                    setShowFavouritesOnly((currentValue) => !currentValue)
+                  }
+                  aria-pressed={showFavouritesOnly}
+                >
+                  <svg
+                    className="favourites-toggle-icon"
+                    viewBox="0 0 24 24"
+                    fill={showFavouritesOnly ? 'currentColor' : 'none'}
+                    aria-hidden="true"
+                  >
+                    <path
+                      d="M12 20.5s-7-4.55-9.15-8.5C1.12 8.85 2.75 5 6.6 5c2.15 0 3.72 1.15 4.65 2.42L12 8.4l.75-.98C13.68 6.15 15.25 5 17.4 5c3.85 0 5.48 3.85 3.75 7-2.15 3.95-9.15 8.5-9.15 8.5Z"
+                      stroke="currentColor"
+                      strokeWidth="1.9"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                    />
+                  </svg>
+                  <span>Favourites only</span>
+                  <span className="favourites-count">{favourites.length}</span>
+                </button>
+              </div>
+
+              <div
+                className="filters-bottom-row"
+              >
+                <div
+                  className="category-group"
+                  role="group"
+                  aria-label="Filter by meal category"
+                >
+                  {CATEGORIES.map((category) => {
+                    const isActive = selectedCategory === category
+                    return (
+                      <button
+                        key={category}
+                        type="button"
+                        className={
+                          isActive
+                            ? 'category-btn is-active'
+                            : 'category-btn'
+                        }
+                        onClick={() => setSelectedCategory(category)}
+                        aria-pressed={isActive}
+                      >
+                        {category}
+                      </button>
+                    )
+                  })}
+                </div>
+
+                <p className="results-summary" aria-live="polite">
+                  Showing {visibleRecipes.length} of {recipes.length} recipes
+                </p>
+              </div>
             </div>
+
+            {visibleRecipes.length > 0 ? (
+              <div className="recipe-grid">
+                {visibleRecipes.map((recipe) => (
+                  <RecipeCard
+                    key={recipe.id}
+                    name={recipe.name}
+                    category={recipe.category}
+                    mealType={recipe.mealType}
+                    time={recipe.time}
+                    image={recipe.image}
+                    ingredients={recipe.ingredients}
+                    veg={recipe.veg}
+                    isFavourite={favourites.includes(recipe.id)}
+                    onToggleFavourite={() => handleToggleFavourite(recipe.id)}
+                    onOpenIngredients={() => setSelectedRecipe(recipe)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="empty-state" role="status">
+                <p className="empty-state-title">
+                  No recipes found. Try another search or change your filters.
+                </p>
+                <button
+                  type="button"
+                  className="empty-reset-btn"
+                  onClick={handleResetFilters}
+                >
+                  Reset filters
+                </button>
+              </div>
+            )}
           </div>
         </section>
       </main>
@@ -81,8 +240,8 @@ function App() {
           <div className="footer-copy">
             <p className="footer-brand">RecipeBox</p>
             <p className="footer-note">
-              Warm dishes from Ethiopia and beyond, built for Week 1 with React,
-              components, and props.
+              Warm dishes from Ethiopia and beyond, built with React,
+              components, props, and interactive state.
             </p>
           </div>
 

@@ -4,10 +4,13 @@ import IngredientList from './IngredientList'
 function RecipeCard({
   name,
   category,
+  mealType,
   time,
   image,
   ingredients,
   veg,
+  isFavourite,
+  onToggleFavourite,
   onOpenIngredients,
 }) {
   const [imageFailed, setImageFailed] = useState(false)
@@ -36,6 +39,33 @@ function RecipeCard({
           </div>
         )}
 
+        <button
+          type="button"
+          className={isFavourite ? 'favourite-btn is-active' : 'favourite-btn'}
+          onClick={onToggleFavourite}
+          aria-pressed={isFavourite}
+          aria-label={
+            isFavourite
+              ? `Remove ${name} from favourites`
+              : `Add ${name} to favourites`
+          }
+        >
+          <svg
+            className="heart-icon"
+            viewBox="0 0 24 24"
+            fill={isFavourite ? 'currentColor' : 'none'}
+            aria-hidden="true"
+          >
+            <path
+              d="M12 20.5s-7-4.55-9.15-8.5C1.12 8.85 2.75 5 6.6 5c2.15 0 3.72 1.15 4.65 2.42L12 8.4l.75-.98C13.68 6.15 15.25 5 17.4 5c3.85 0 5.48 3.85 3.75 7-2.15 3.95-9.15 8.5-9.15 8.5Z"
+              stroke="currentColor"
+              strokeWidth="1.9"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+
         {hasVegLabel && (
           <span className={veg ? 'diet-badge veg' : 'diet-badge non-veg'}>
             <span className="diet-dot" aria-hidden="true" />
@@ -46,7 +76,10 @@ function RecipeCard({
 
       <div className="card-body">
         <div className="card-meta">
-          <span className="card-category">{category}</span>
+          <span className="card-category">
+            {category}
+            {mealType ? ` · ${mealType}` : ''}
+          </span>
           <span className="card-time">
             <svg
               className="clock-icon"
